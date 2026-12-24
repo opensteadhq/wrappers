@@ -6,23 +6,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
+    container: debian:bookworm
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
       - name: Install PostgreSQL build dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y curl ca-certificates pkg-config libssl-dev clang lld postgresql-common
-          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-17 postgresql-server-dev-17
+          apt-get update
+          apt-get install -y curl ca-certificates pkg-config libssl-dev clang lld postgresql-common git build-essential
+          /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          apt-get install -y postgresql-17 postgresql-server-dev-17
+      - uses: actions/checkout@v4
       - name: Build forked Wrappers
         working-directory: wrappers
         env:
           RUSTFLAGS: -C link-arg=-fuse-ld=lld
           CARGO_BUILD_JOBS: '4'
         run: |
-          rustup toolchain install 1.97.1 --profile minimal
-          rustup default 1.97.1
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.97.1
+          export PATH="$HOME/.cargo/bin:$PATH"
           cargo install --locked cargo-pgrx --version 0.19.2
           cargo pgrx init --pg17=/usr/lib/postgresql/17/bin/pg_config
           cargo pgrx package --no-default-features --features pg17,iceberg_fdw,s3vectors_fdw --pg-config /usr/lib/postgresql/17/bin/pg_config
