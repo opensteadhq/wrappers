@@ -27,7 +27,7 @@ jobs:
           cargo install --locked cargo-pgrx --version 0.19.2
           cargo pgrx init --pg17=/usr/lib/postgresql/17/bin/pg_config
           cargo pgrx package --no-default-features --features pg17,iceberg_fdw,s3vectors_fdw --pg-config /usr/lib/postgresql/17/bin/pg_config
-          git rev-parse HEAD > ../target/release/wrappers-pg17/SOURCE_REVISION
+          printf '%s\n' "$GITHUB_SHA" > ../target/release/wrappers-pg17/SOURCE_REVISION
       - uses: actions/upload-artifact@v4
         with:
           name: openstead-wrappers-pg17-arm64
